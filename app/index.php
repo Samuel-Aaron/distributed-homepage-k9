@@ -31,26 +31,29 @@ $serverRoute = defined('MEMBER_ROUTE') ? MEMBER_ROUTE : 'm0';
 
 // State form check-in (T-03)
 $formErrors = [];
+$rawFrom    = is_string($_GET['from'] ?? null) ? $_GET['from'] : '';
 $oldInput   = [
     'nama'          => '',
     'pesan'         => '',
-    'target_member' => in_array($_GET['from'] ?? '', daftar_target_valid(), true)
-        ? (string) $_GET['from']
+    'target_member' => in_array($rawFrom, daftar_target_valid(), true)
+        ? $rawFrom
         : $serverRoute,
 ];
 
 // Proses pengiriman Form Check-in (POST -> Redirect -> GET)
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '') === 'checkin') {
-    $submittedToken = isset($_POST['csrf_token']) ? (string) $_POST['csrf_token'] : null;
+$postAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $postAction === 'checkin') {
+    $submittedToken = is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null;
 
     if (!csrf_verify($submittedToken)) {
         http_response_code(403);
         $formErrors['csrf'] = 'Token keamanan (CSRF) tidak valid atau sesi telah kedaluwarsa. Muat ulang halaman lalu kirim ulang.';
+        $rawTarget = is_string($_POST['target_member'] ?? null) ? $_POST['target_member'] : '';
         $oldInput = [
-            'nama'          => trim((string) ($_POST['nama'] ?? '')),
-            'pesan'         => trim((string) ($_POST['pesan'] ?? '')),
-            'target_member' => in_array($_POST['target_member'] ?? '', daftar_target_valid(), true)
-                ? (string) $_POST['target_member']
+            'nama'          => is_string($_POST['nama'] ?? null) ? trim($_POST['nama']) : '',
+            'pesan'         => is_string($_POST['pesan'] ?? null) ? trim($_POST['pesan']) : '',
+            'target_member' => in_array($rawTarget, daftar_target_valid(), true)
+                ? $rawTarget
                 : $serverRoute,
         ];
     } else {
@@ -95,8 +98,9 @@ if (!empty($_SESSION['flash']) && is_array($_SESSION['flash'])) {
 
 // Parameter tab & paginasi (T-04)
 $allowedTabs = ['all', 'checkin', 'auto'];
-$activeTab   = in_array($_GET['tab'] ?? 'all', $allowedTabs, true) ? (string) $_GET['tab'] : 'all';
-$currentPage = max(1, (int) ($_GET['page'] ?? 1));
+$rawTab      = is_string($_GET['tab'] ?? null) ? $_GET['tab'] : 'all';
+$activeTab   = in_array($rawTab, $allowedTabs, true) ? $rawTab : 'all';
+$currentPage = max(1, (int) (is_scalar($_GET['page'] ?? null) ? $_GET['page'] : 1));
 $perPage     = 10;
 
 // Ambil data dashboard & riwayat

@@ -97,9 +97,9 @@ function catat_kunjungan(?PDO $pdo, string $targetMember): bool
  */
 function validasi_checkin(array $input): array
 {
-    $nama   = trim((string) ($input['nama'] ?? ''));
-    $pesan  = trim((string) ($input['pesan'] ?? ''));
-    $target = trim((string) ($input['target_member'] ?? 'app'));
+    $nama   = is_string($input['nama'] ?? null) ? trim($input['nama']) : '';
+    $pesan  = is_string($input['pesan'] ?? null) ? trim($input['pesan']) : '';
+    $target = is_string($input['target_member'] ?? null) ? trim($input['target_member']) : 'app';
 
     $errors = [];
 
