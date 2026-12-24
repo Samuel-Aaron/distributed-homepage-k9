@@ -3,15 +3,45 @@
 final class OfflineVisitQueue
 {
     private string $path;
+    private bool $lastSynced = false;
 
     public function __construct(string $path)
     {
         $this->path = $path;
     }
 
+    public function wasLastRecordSynced(): bool
+    {
+        return $this->lastSynced;
+    }
+
+    public function pendingCount(): int
+    {
+        $lock = null;
+        try {
+            if (!is_file($this->path)) {
+                return 0;
+            }
+            $lock = fopen($this->path . '.lock', 'c');
+            if ($lock === false || !flock($lock, LOCK_SH)) {
+                return 0;
+            }
+            return count($this->read());
+        } catch (Throwable $e) {
+            error_log('[Offline Sync] Gagal membaca jumlah antrean: ' . $e->getMessage());
+            return 0;
+        } finally {
+            if (is_resource($lock)) {
+                flock($lock, LOCK_UN);
+                fclose($lock);
+            }
+        }
+    }
+
     /** True means persisted locally; a failed sync leaves the queue intact. */
     public function record(?PDO $pdo, array $visit): bool
     {
+        $this->lastSynced = false;
         $lock = null;
         try {
             // Lock a separate file: replacing the JSON must not replace its lock.
@@ -30,6 +60,7 @@ final class OfflineVisitQueue
                 try {
                     $this->flush($pdo, $pending);
                     $this->write([]);
+                    $this->lastSynced = true;
                 } catch (Throwable $e) {
                     error_log('[Offline Sync] Antrean dipertahankan: ' . $e->getMessage());
                 }
@@ -70,7 +101,9 @@ final class OfflineVisitQueue
                     $visit['user_agent'], $visit['occurred_at'])
                 || !is_string($visit['event_id'])
                 || preg_match('/^[a-f0-9]{32}$/D', $visit['event_id']) !== 1
-                || !is_int($visit['occurred_at'])) {
+                || !is_int($visit['occurred_at'])
+                || (array_key_exists('nama', $visit) && $visit['nama'] !== null && !is_string($visit['nama']))
+                || (array_key_exists('pesan', $visit) && $visit['pesan'] !== null && !is_string($visit['pesan']))) {
                 throw new RuntimeException('Data antrean kunjungan tidak valid.');
             }
         }
@@ -129,15 +162,25 @@ final class OfflineVisitQueue
                 $rows = [];
                 $values = [];
                 foreach ($batch as $visit) {
-                    $rows[] = '(?, ?, ?, ?, ?, ?, ?, FROM_UNIXTIME(?))';
-                    array_push($values, $visit['event_id'], $visit['route_id'],
-                        $visit['target_member'], $visit['is_failover'], $visit['jenis'],
-                        $visit['ip_hash'], $visit['user_agent'], $visit['occurred_at']);
+                    $rows[] = '(?, ?, ?, ?, ?, ?, ?, ?, ?, FROM_UNIXTIME(?))';
+                    array_push(
+                        $values,
+                        $visit['event_id'],
+                        $visit['route_id'],
+                        $visit['target_member'],
+                        $visit['is_failover'],
+                        $visit['jenis'],
+                        $visit['nama'] ?? null,
+                        $visit['pesan'] ?? null,
+                        $visit['ip_hash'],
+                        $visit['user_agent'],
+                        $visit['occurred_at']
+                    );
                 }
                 // Unlike INSERT IGNORE, real schema/constraint errors still fail.
                 $stmt = $pdo->prepare(
                     'INSERT INTO kunjungan (event_id, route_id, target_member, is_failover,
-                        jenis, ip_hash, user_agent, created_at) VALUES ' . implode(', ', $rows) .
+                        jenis, nama, pesan, ip_hash, user_agent, created_at) VALUES ' . implode(', ', $rows) .
                     ' ON DUPLICATE KEY UPDATE event_id = VALUES(event_id)'
                 );
                 $stmt->execute($values);
