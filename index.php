@@ -25,8 +25,8 @@ if (!defined('MEMBER_ROUTE')) {
 $defaultRoute = defined('MEMBER_ROUTE') ? MEMBER_ROUTE : 'm0';
 $targetMember = $_GET['member'] ?? $defaultRoute;
 
-// Validasi route hanya boleh m0..m3
-$validRoutes = ['m0', 'm1', 'm2', 'm3'];
+// Validasi route hanya boleh m0..m2
+$validRoutes = ['m0', 'm1', 'm2'];
 if (!in_array($targetMember, $validRoutes, true)) {
     $targetMember = $defaultRoute;
 }

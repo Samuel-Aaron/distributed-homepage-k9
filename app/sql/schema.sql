@@ -10,7 +10,7 @@ USE kelompok_db;
 
 -- 1. Tabel Anggota (Daftar route tetap kelompok)
 CREATE TABLE IF NOT EXISTS anggota (
-    route_id VARCHAR(10) PRIMARY KEY, -- 'm0', 'm1', 'm2', 'm3'
+    route_id VARCHAR(10) PRIMARY KEY, -- 'm0', 'm1', 'm2'
     nim VARCHAR(20) NOT NULL,
     nama VARCHAR(100) NOT NULL,
     status_node ENUM('online', 'offline') DEFAULT 'online'
@@ -20,8 +20,8 @@ CREATE TABLE IF NOT EXISTS anggota (
 CREATE TABLE IF NOT EXISTS kunjungan (
     id INT AUTO_INCREMENT PRIMARY KEY,
     event_id CHAR(32) NULL,                  -- ID stabil untuk deduplikasi sinkronisasi offline
-    route_id VARCHAR(10) NOT NULL,            -- Server fisik yang melayani (m0..m3)
-    target_member VARCHAR(10) NOT NULL,       -- Halaman anggota yang dikunjungi (m0..m3)
+    route_id VARCHAR(10) NOT NULL,            -- Server fisik yang melayani (m0..m2)
+    target_member VARCHAR(10) NOT NULL,       -- Halaman anggota yang dikunjungi (m0..m2)
     is_failover TINYINT(1) DEFAULT 0,         -- 1 jika dilayani sebagai server cadangan
     jenis ENUM('auto', 'checkin') DEFAULT 'auto',
     nama VARCHAR(100) NULL,                   -- Nama pengunjung (jika check-in)
@@ -36,12 +36,11 @@ CREATE TABLE IF NOT EXISTS kunjungan (
     CONSTRAINT fk_kunjungan_server FOREIGN KEY (route_id) REFERENCES anggota(route_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Data awal anggota kelompok (NIM & nama anggota m1-m3 dapat disesuaikan)
+-- Data awal anggota kelompok
 INSERT INTO anggota (route_id, nim, nama) VALUES
   ('m0', '103012580024', 'Samuel Aaron'),
   ('m1', '103012580055', 'Marthin Tambunan'),
-  ('m2', '103012400193', 'Akbar Saputra Hardian'),
-  ('m3', '-', 'Anggota 3')
+  ('m2', '103012400193', 'Akbar Saputra Hardian')
 ON DUPLICATE KEY UPDATE nim = VALUES(nim), nama = VALUES(nama);
 
 -- ============================================================

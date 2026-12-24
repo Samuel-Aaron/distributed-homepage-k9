@@ -4,7 +4,7 @@
  *
  * Setiap kali halaman dibuka, satu baris disimpan ke tabel `kunjungan`:
  *   - route_id       : server fisik yang melayani request (MEMBER_ROUTE dari .env)
- *   - target_member  : profil/halaman yang dilihat (m0..m3, atau 'app' untuk dashboard)
+ *   - target_member  : profil/halaman yang dilihat (m0..m2, atau 'app' untuk dashboard)
  *   - is_failover    : 1 jika server ini melayani profil milik anggota lain
  *   - ip_hash        : SHA-256 dari IP (IP asli tidak pernah disimpan)
  *
@@ -21,7 +21,7 @@ require_once __DIR__ . '/offline_queue.php';
  * Catat satu kunjungan otomatis (jenis 'auto').
  *
  * @param PDO|null $pdo           Koneksi dari db(); null = database mati.
- * @param string   $targetMember  Halaman yang dilihat: m0..m3 atau 'app'.
+ * @param string   $targetMember  Halaman yang dilihat: m0..m2 atau 'app'.
  * @return bool                   true jika tersimpan di antrean/DB, false jika dilewati/gagal.
  */
 function catat_kunjungan(?PDO $pdo, string $targetMember): bool
@@ -38,7 +38,7 @@ function catat_kunjungan(?PDO $pdo, string $targetMember): bool
     }
 
     $serverRoute = defined('MEMBER_ROUTE') ? MEMBER_ROUTE : (string) env('MEMBER_ROUTE', 'm0');
-    $isFailover  = preg_match('/^m[0-3]$/', $targetMember) === 1 && $targetMember !== $serverRoute;
+    $isFailover  = preg_match('/^m[0-2]$/', $targetMember) === 1 && $targetMember !== $serverRoute;
     $userAgent   = mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255);
 
     try {

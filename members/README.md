@@ -1,6 +1,6 @@
 # Panduan Direktori Personal Page Anggota (`members/`)
 
-Direktori ini menampung kode personal page untuk masing-masing dari 4 anggota kelompok.
+Direktori ini menampung kode personal page untuk masing-masing dari 3 anggota kelompok.
 
 ## Struktur Folder Anggota:
 
@@ -10,18 +10,13 @@ members/
 │   ├── view.php
 │   ├── style.css
 │   └── main.js
-├── m1/   ← Anggota 1
+├── m1/   ← Anggota 1: Marthin Tambunan
 │   ├── view.php
 │   ├── style.css
 │   └── main.js
-├── m2/   ← Anggota 2
-│   ├── view.php
-│   ├── style.css
-│   └── main.js
-└── m3/   ← Anggota 3
+└── m2/   ← Anggota 2: Akbar Saputra Hardian
     ├── view.php
-    ├── style.css
-    └── main.js
+    └── assets/
 ```
 
 ## Ketentuan Setiap Anggota:
