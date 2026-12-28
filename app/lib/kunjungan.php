@@ -272,6 +272,71 @@ function ambil_statistik_kunjungan(?PDO $pdo): array
 }
 
 /**
+ * Ringkas string User-Agent mentah menjadi label perangkat, browser, dan OS yang rapi.
+ *
+ * @return array{icon:string, label:string, raw:string}
+ */
+function ringkas_user_agent(?string $ua): array
+{
+    $raw = trim((string) ($ua ?? ''));
+    if ($raw === '') {
+        return ['icon' => '🌐', 'label' => 'Perangkat tidak diketahui', 'raw' => ''];
+    }
+
+    $lower = strtolower($raw);
+
+    // Deteksi klien CLI / bot pengujian
+    if (str_contains($lower, 'curl/') || str_contains($lower, 'wget/') || str_contains($lower, 'powershell')) {
+        $tool = str_contains($lower, 'curl/') ? 'cURL' : (str_contains($lower, 'powershell') ? 'PowerShell' : 'Wget');
+        return ['icon' => '🤖', 'label' => $tool . ' · CLI', 'raw' => $raw];
+    }
+    if (str_contains($lower, 'bot') || str_contains($lower, 'crawler') || str_contains($lower, 'spider')) {
+        return ['icon' => '🤖', 'label' => 'Bot / Crawler', 'raw' => $raw];
+    }
+
+    // Deteksi jenis perangkat
+    $isMobile = str_contains($lower, 'mobile') || str_contains($lower, 'iphone') || (str_contains($lower, 'android') && !str_contains($lower, 'tablet'));
+    $isTablet = str_contains($lower, 'ipad') || str_contains($lower, 'tablet');
+    $icon     = $isTablet ? '📱' : ($isMobile ? '📱' : '💻');
+
+    // Deteksi OS
+    if (str_contains($lower, 'windows')) {
+        $os = 'Windows';
+    } elseif (str_contains($lower, 'iphone') || str_contains($lower, 'ipad') || str_contains($lower, 'ios')) {
+        $os = 'iOS';
+    } elseif (str_contains($lower, 'android')) {
+        $os = 'Android';
+    } elseif (str_contains($lower, 'mac os x') || str_contains($lower, 'macintosh')) {
+        $os = 'macOS';
+    } elseif (str_contains($lower, 'linux')) {
+        $os = 'Linux';
+    } else {
+        $os = 'OS Lain';
+    }
+
+    // Deteksi browser (urutan penting karena Edge/Opera/Chrome saling memuat token lain)
+    if (str_contains($lower, 'edg/') || str_contains($lower, 'edge/')) {
+        $browser = 'Edge';
+    } elseif (str_contains($lower, 'opr/') || str_contains($lower, 'opera')) {
+        $browser = 'Opera';
+    } elseif (str_contains($lower, 'firefox/')) {
+        $browser = 'Firefox';
+    } elseif (str_contains($lower, 'chrome/') || str_contains($lower, 'crios/')) {
+        $browser = 'Chrome';
+    } elseif (str_contains($lower, 'safari/')) {
+        $browser = 'Safari';
+    } else {
+        $browser = 'Browser';
+    }
+
+    return [
+        'icon'  => $icon,
+        'label' => $browser . ' · ' . $os,
+        'raw'   => $raw,
+    ];
+}
+
+/**
  * Ambil riwayat kunjungan terbaru dengan paginasi (T-04).
  *
  * @param PDO|null $pdo
@@ -321,6 +386,7 @@ function ambil_riwayat_kunjungan(?PDO $pdo, int $page = 1, int $perPage = 10, st
         $dataSql = "
             SELECT
                 k.id,
+                k.event_id,
                 k.route_id,
                 a.nama AS server_nama,
                 k.target_member,
@@ -328,6 +394,8 @@ function ambil_riwayat_kunjungan(?PDO $pdo, int $page = 1, int $perPage = 10, st
                 k.jenis,
                 k.nama,
                 k.pesan,
+                k.ip_hash,
+                k.user_agent,
                 k.created_at
             FROM kunjungan k
             LEFT JOIN anggota a ON a.route_id = k.route_id

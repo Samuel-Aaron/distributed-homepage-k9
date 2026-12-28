@@ -51,7 +51,19 @@ $secInput = validasi_checkin([
 assertTrue($secInput['valid'] && $secInput['data']['nama'] === '<script>alert(1)</script>'
     && $secInput['data']['pesan'] === "' OR '1'='1 -- uji keamanan",
     'Security test payloads must pass length validation and stay verbatim.');
-echo "PASS T-03 server-side validation rules\n";
+
+// 1b. Unit tests: ringkas_user_agent()
+$uaWinChrome = ringkas_user_agent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36');
+assertTrue($uaWinChrome['label'] === 'Chrome · Windows' && $uaWinChrome['icon'] === '💻', 'Expected Chrome · Windows.');
+$uaWinEdge = ringkas_user_agent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0');
+assertTrue($uaWinEdge['label'] === 'Edge · Windows', 'Expected Edge · Windows.');
+$uaIosSafari = ringkas_user_agent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1');
+assertTrue($uaIosSafari['label'] === 'Safari · iOS' && $uaIosSafari['icon'] === '📱', 'Expected Safari · iOS mobile.');
+$uaCurl = ringkas_user_agent('curl/8.4.0');
+assertTrue($uaCurl['label'] === 'cURL · CLI' && $uaCurl['icon'] === '🤖', 'Expected cURL · CLI.');
+$uaEmpty = ringkas_user_agent('');
+assertTrue($uaEmpty['label'] === 'Perangkat tidak diketahui', 'Expected empty UA fallback.');
+echo "PASS T-03 server-side validation rules & User-Agent parser\n";
 
 // 2. Integration tests against temporary database
 $pdo      = connectServer();
@@ -109,6 +121,8 @@ try {
     $storedSec = $pageCheckin['items'][1];
     assertTrue($storedSec['nama'] === $xssName && $storedSec['pesan'] === $sqliMsg,
         'XSS/SQLi payloads must be stored verbatim without SQL error.');
+    assertTrue(!empty($storedSec['event_id']) && strlen($storedSec['ip_hash']) === 64 && $storedSec['user_agent'] === 'T03-Test',
+        'History query must include event_id, ip_hash, and user_agent metadata.');
     assertTrue(strpos(e($storedSec['nama']), '<script>') === false && strpos(e($storedSec['nama']), '&lt;script&gt;') !== false,
         'Escaping helper e() must neutralize script tags.');
     echo "PASS T-03 offline check-in buffer, sync, and XSS/SQLi safety\n";

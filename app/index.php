@@ -428,11 +428,11 @@ foreach ($anggotaMap as $routeId => $info) {
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Waktu</th>
+                                <th>#ID &amp; Waktu</th>
                                 <th>Jenis</th>
                                 <th>Server Asal</th>
                                 <th>Laman Tujuan</th>
-                                <th>Pengunjung &amp; Pesan</th>
+                                <th>Pengunjung &amp; Detail</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -441,6 +441,11 @@ foreach ($anggotaMap as $routeId => $info) {
                                 <?php
                                 $isCheckin  = ($row['jenis'] ?? '') === 'checkin';
                                 $isFailover = (int) ($row['is_failover'] ?? 0) === 1;
+                                $rowId      = (int) ($row['id'] ?? 0);
+                                $eventId    = (string) ($row['event_id'] ?? '');
+                                $ipHash     = (string) ($row['ip_hash'] ?? '');
+                                $ipShort    = $ipHash !== '' ? substr($ipHash, 0, 8) : '–';
+                                $uaInfo     = ringkas_user_agent($row['user_agent'] ?? null);
                                 $routeLabel = strtoupper((string) ($row['route_id'] ?? '-'));
                                 $serverNama = (string) ($row['server_nama'] ?? '');
                                 $targetCode = (string) ($row['target_member'] ?? 'app');
@@ -449,7 +454,17 @@ foreach ($anggotaMap as $routeId => $info) {
                                     : strtoupper($targetCode) . (isset($anggotaMap[$targetCode]) ? ' · ' . $anggotaMap[$targetCode]['nama'] : '');
                                 ?>
                                 <tr class="<?= $isCheckin ? 'row-checkin' : '' ?>">
-                                    <td class="col-time"><?= e(fmt_waktu($row['created_at'] ?? null)) ?></td>
+                                    <td class="col-time">
+                                        <div class="time-top">
+                                            <span class="row-id-tag">#<?= e((string) $rowId) ?></span>
+                                            <?php if ($eventId !== ''): ?>
+                                                <span class="event-tag" title="Event ID unik (deduplikasi T-08): <?= e($eventId) ?>">
+                                                    ev:<?= e(substr($eventId, 0, 8)) ?>
+                                                </span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="time-val"><?= e(fmt_waktu($row['created_at'] ?? null)) ?></div>
+                                    </td>
                                     <td>
                                         <?php if ($isCheckin): ?>
                                             <span class="badge badge-checkin">Check-in</span>
@@ -471,6 +486,14 @@ foreach ($anggotaMap as $routeId => $info) {
                                         <?php else: ?>
                                             <span class="muted">Kunjungan halaman otomatis</span>
                                         <?php endif; ?>
+                                        <div class="meta-line">
+                                            <span class="meta-chip" title="<?= e($uaInfo['raw'] !== '' ? 'User-Agent: ' . $uaInfo['raw'] : 'Perangkat pengunjung') ?>">
+                                                <?= e($uaInfo['icon'] . ' ' . $uaInfo['label']) ?>
+                                            </span>
+                                            <span class="meta-chip meta-mono" title="SHA-256 IP Hash (privasi terjaga, IP asli tidak disimpan): <?= e($ipHash) ?>">
+                                                🔑 <?= e($ipShort) ?>…
+                                            </span>
+                                        </div>
                                     </td>
                                     <td>
                                         <?php if ($isFailover): ?>
