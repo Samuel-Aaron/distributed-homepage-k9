@@ -50,16 +50,6 @@ document.addEventListener('DOMContentLoaded', () => {
         sharedAppFrame.addEventListener('load', () => {
             syncFrameTheme(rootHtml.getAttribute('data-theme') || 'light');
         });
-
-        window.addEventListener('message', (event) => {
-            if (event.origin !== window.location.origin || event.source !== sharedAppFrame.contentWindow) {
-                return;
-            }
-            if (event.data && event.data.type === 'k9-embed-height' && typeof event.data.height === 'number') {
-                const clampedHeight = Math.max(680, Math.min(1800, Math.ceil(event.data.height)));
-                sharedAppFrame.style.height = clampedHeight + 'px';
-            }
-        });
     }
 
     function applyTheme(theme) {
