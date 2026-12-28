@@ -132,4 +132,38 @@
 
     updateCounter(namaInput, namaCounter, 100);
     updateCounter(pesanInput, pesanCounter, 255);
+
+    // Mode Embed Iframe: sinkronisasi tema dark/light & tinggi otomatis (same-origin)
+    if (window.self !== window.top) {
+        try {
+            const parentTheme = window.parent.document.documentElement.getAttribute('data-theme');
+            if (parentTheme === 'dark' || parentTheme === 'light') {
+                document.documentElement.setAttribute('data-theme', parentTheme);
+            }
+        } catch (err) {
+            // Abaikan jika berbeda origin
+        }
+
+        window.addEventListener('message', function (event) {
+            if (event.origin !== window.location.origin || !event.data) {
+                return;
+            }
+            if (event.data.type === 'k9-theme' && (event.data.theme === 'dark' || event.data.theme === 'light')) {
+                document.documentElement.setAttribute('data-theme', event.data.theme);
+            }
+        });
+
+        function postEmbedHeight() {
+            const height = Math.ceil(document.documentElement.scrollHeight);
+            window.parent.postMessage({ type: 'k9-embed-height', height: height }, window.location.origin);
+        }
+
+        window.addEventListener('load', postEmbedHeight);
+        window.addEventListener('resize', postEmbedHeight);
+        if (typeof ResizeObserver !== 'undefined') {
+            const observer = new ResizeObserver(postEmbedHeight);
+            observer.observe(document.body);
+        }
+        postEmbedHeight();
+    }
 })();

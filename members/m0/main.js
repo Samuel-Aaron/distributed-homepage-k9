@@ -18,6 +18,17 @@ document.addEventListener('DOMContentLoaded', () => {
     // -------------------------------------------------------------------------
     const themeBtn = document.getElementById('themeToggle');
     const rootHtml = document.documentElement;
+    const sharedAppFrame = document.getElementById('sharedAppFrame');
+
+    function syncFrameTheme(theme) {
+        if (!sharedAppFrame || !sharedAppFrame.contentWindow) {
+            return;
+        }
+        sharedAppFrame.contentWindow.postMessage(
+            { type: 'k9-theme', theme: theme },
+            window.location.origin
+        );
+    }
 
     // Periksa apakah pengunjung pernah menyimpan tema sebelumnya di browser
     const currentSavedTheme = localStorage.getItem('m0_theme') || 
@@ -35,12 +46,29 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    if (sharedAppFrame) {
+        sharedAppFrame.addEventListener('load', () => {
+            syncFrameTheme(rootHtml.getAttribute('data-theme') || 'light');
+        });
+
+        window.addEventListener('message', (event) => {
+            if (event.origin !== window.location.origin || event.source !== sharedAppFrame.contentWindow) {
+                return;
+            }
+            if (event.data && event.data.type === 'k9-embed-height' && typeof event.data.height === 'number') {
+                const clampedHeight = Math.max(680, Math.min(1800, Math.ceil(event.data.height)));
+                sharedAppFrame.style.height = clampedHeight + 'px';
+            }
+        });
+    }
+
     function applyTheme(theme) {
         rootHtml.setAttribute('data-theme', theme);
         if (themeBtn) {
             themeBtn.textContent = (theme === 'dark') ? '☀️' : '🌙';
             themeBtn.setAttribute('title', (theme === 'dark') ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap');
         }
+        syncFrameTheme(theme);
     }
 
     // -------------------------------------------------------------------------

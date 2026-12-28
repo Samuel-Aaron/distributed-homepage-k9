@@ -109,8 +109,9 @@ $portofolio = [
                 <a href="#pendidikan">Pendidikan</a>
                 <a href="#keahlian">Keahlian</a>
                 <a href="#portofolio">Portofolio</a>
+                <a href="#aplikasi-bersama">Aplikasi</a>
                 <a href="#kontak">Kontak</a>
-                <a href="app/" class="m0-nav-btn">📊 App Kunjungan</a>
+                <a href="app/?from=m0" class="m0-nav-btn">📊 App Kunjungan</a>
                 <!-- Interaksi JS 1: Tombol Dark Mode -->
                 <button id="themeToggle" class="m0-theme-toggle" aria-label="Ganti Tema">🌓</button>
             </nav>
@@ -223,7 +224,30 @@ $portofolio = [
                 </div>
             </section>
 
-            <!-- 5. Kontak Publik -->
+            <!-- 5. Aplikasi Bersama Tersemat (Iframe) -->
+            <section id="aplikasi-bersama" class="m0-section" aria-label="Aplikasi Bersama Kelompok">
+                <div class="m0-section-header-flex">
+                    <div>
+                        <h2 class="m0-section-title" style="margin-bottom:0.25rem;">📊 Aplikasi Bersama: Penghitung Kunjungan &amp; Check-in</h2>
+                        <p class="m0-text-muted" style="font-size:0.9rem;">
+                            Aplikasi kelompok tersemat langsung di halaman ini — lihat statistik, isi buku tamu check-in, dan pantau riwayat lintas server.
+                        </p>
+                    </div>
+                    <a href="app/?from=m0" class="m0-btn-secondary">↗ Buka Layar Penuh</a>
+                </div>
+
+                <div class="m0-embed-shell">
+                    <iframe
+                        id="sharedAppFrame"
+                        class="m0-embed-frame"
+                        src="app/index.php?embed=1&amp;from=m0"
+                        title="Aplikasi Bersama: Penghitung Kunjungan dan Form Check-in Kelompok 9"
+                        loading="lazy"
+                    ></iframe>
+                </div>
+            </section>
+
+            <!-- 6. Kontak Publik -->
             <section id="kontak" class="m0-section" aria-label="Kontak">
                 <h2 class="m0-section-title">📬 Kontak</h2>
                 <p class="m0-text-muted">Hubungi saya untuk koordinasi tugas kuliah, proyek teknologi, atau diskusi rekayasa perangkat lunak:</p>

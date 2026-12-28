@@ -22,6 +22,11 @@ if (!defined('MEMBER_ROUTE')) {
 
 require_once __DIR__ . '/lib/kunjungan.php';
 
+// Izinkan embed iframe hanya dari origin yang sama (melindungi dari clickjacking pihak ketiga)
+if (!headers_sent()) {
+    header('X-Frame-Options: SAMEORIGIN');
+}
+
 // Pastikan sesi & token CSRF aktif sebelum output apa pun (untuk PRG flash & CSRF)
 $csrfToken = csrf_token();
 
@@ -29,15 +34,20 @@ $pdo         = db();
 $dbConnected = ($pdo !== null);
 $serverRoute = defined('MEMBER_ROUTE') ? MEMBER_ROUTE : 'm0';
 
+// Mode embed iframe (?embed=1) agar pas disematkan di personal page tanpa banner ganda
+$isEmbed = (is_scalar($_GET['embed'] ?? null) && (string) $_GET['embed'] === '1')
+    || (is_scalar($_POST['embed'] ?? null) && (string) $_POST['embed'] === '1');
+
 // State form check-in (T-03)
 $formErrors = [];
-$rawFrom    = is_string($_GET['from'] ?? null) ? $_GET['from'] : '';
+$rawFrom    = is_string($_GET['from'] ?? null)
+    ? $_GET['from']
+    : (is_string($_POST['from'] ?? null) ? $_POST['from'] : '');
+$embedFrom  = in_array($rawFrom, daftar_target_valid(), true) ? $rawFrom : '';
 $oldInput   = [
     'nama'          => '',
     'pesan'         => '',
-    'target_member' => in_array($rawFrom, daftar_target_valid(), true)
-        ? $rawFrom
-        : $serverRoute,
+    'target_member' => $embedFrom !== '' ? $embedFrom : $serverRoute,
 ];
 
 // Proses pengiriman Form Check-in (POST -> Redirect -> GET)
@@ -76,7 +86,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $postAction === 'checkin
                     'type'    => $result['mode'] === 'offline' ? 'warning' : 'success',
                     'message' => $result['message'],
                 ];
-                header('Location: index.php?tab=checkin#riwayat', true, 303);
+                $redirectParams = ['tab' => 'checkin'];
+                if ($isEmbed) {
+                    $redirectParams['embed'] = '1';
+                }
+                if ($embedFrom !== '') {
+                    $redirectParams['from'] = $embedFrom;
+                }
+                header('Location: index.php?' . http_build_query($redirectParams) . '#riwayat', true, 303);
                 exit;
             }
 
@@ -86,8 +103,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $postAction === 'checkin
     }
 }
 
-// T-02 + T-08: catat kunjungan otomatis pada GET (sekaligus sinkronisasi antrean offline)
-catat_kunjungan($pdo, 'app');
+// T-02 + T-08: catat kunjungan otomatis pada GET penuh (lewati saat embed iframe agar tidak ganda)
+if (!$isEmbed) {
+    catat_kunjungan($pdo, 'app');
+}
 
 // Ambil flash message hasil redirect PRG jika ada
 $flash = null;
@@ -110,10 +129,16 @@ $pendingCount = jumlah_antrean_offline();
 $riwayat      = ambil_riwayat_kunjungan($pdo, $currentPage, $perPage, $activeTab);
 
 /**
- * Buat URL relatif untuk navigasi tab/paginasi.
+ * Buat URL relatif untuk navigasi tab/paginasi (mempertahankan mode embed bila aktif).
  */
-function build_app_url(array $params = [], string $hash = '#riwayat'): string
+function build_app_url(array $params = [], string $hash = '#riwayat', bool $isEmbed = false, string $embedFrom = ''): string
 {
+    if ($isEmbed) {
+        $params = array_merge(['embed' => '1'], $params);
+    }
+    if ($embedFrom !== '') {
+        $params = array_merge(['from' => $embedFrom], $params);
+    }
     $query = http_build_query(array_filter($params, static fn($v) => $v !== null && $v !== ''));
     return 'index.php' . ($query !== '' ? '?' . $query : '') . $hash;
 }
@@ -181,10 +206,12 @@ foreach ($anggotaMap as $routeId => $info) {
     <title>Dashboard Kunjungan Terdistribusi — Kelompok 9</title>
     <link rel="stylesheet" href="assets/app.css">
 </head>
-<body>
+<body class="<?= $isEmbed ? 'is-embed' : '' ?>">
     <?php
-    $activeMember = 'app';
-    include __DIR__ . '/partials/served_by.php';
+    if (!$isEmbed) {
+        $activeMember = 'app';
+        include __DIR__ . '/partials/served_by.php';
+    }
     ?>
 
     <main class="container">
@@ -211,7 +238,11 @@ foreach ($anggotaMap as $routeId => $info) {
                 </div>
             </div>
             <div class="header-actions">
-                <a href="../" class="btn-link">← Kembali ke Halaman Personal</a>
+                <?php if ($isEmbed): ?>
+                    <a href="<?= e(build_app_url([], '', false, $embedFrom)) ?>" class="btn-link" target="_top">↗ Buka Layar Penuh</a>
+                <?php else: ?>
+                    <a href="../" class="btn-link">← Kembali ke Halaman Personal</a>
+                <?php endif; ?>
                 <a href="#checkin" class="btn-link">✍️ Isi Check-in</a>
                 <a href="#riwayat" class="btn-link">📜 Lihat Riwayat</a>
             </div>
@@ -263,9 +294,15 @@ foreach ($anggotaMap as $routeId => $info) {
                 </div>
             <?php endif; ?>
 
-            <form id="checkin-form" method="post" action="index.php#checkin" class="checkin-form" novalidate>
+            <form id="checkin-form" method="post" action="<?= e(build_app_url([], '#checkin', $isEmbed, $embedFrom)) ?>" class="checkin-form" novalidate>
                 <input type="hidden" name="action" value="checkin">
                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                <?php if ($isEmbed): ?>
+                    <input type="hidden" name="embed" value="1">
+                <?php endif; ?>
+                <?php if ($embedFrom !== ''): ?>
+                    <input type="hidden" name="from" value="<?= e($embedFrom) ?>">
+                <?php endif; ?>
 
                 <div class="form-row-2">
                     <div class="form-group <?= isset($formErrors['nama']) ? 'has-error' : '' ?>">
@@ -353,19 +390,19 @@ foreach ($anggotaMap as $routeId => $info) {
                 </div>
 
                 <div class="tab-group" role="tablist" aria-label="Filter jenis riwayat">
-                    <a href="<?= e(build_app_url(['tab' => 'all', 'page' => 1])) ?>"
+                    <a href="<?= e(build_app_url(['tab' => 'all', 'page' => 1], '#riwayat', $isEmbed, $embedFrom)) ?>"
                        class="tab-btn <?= $activeTab === 'all' ? 'is-active' : '' ?>"
                        role="tab"
                        aria-selected="<?= $activeTab === 'all' ? 'true' : 'false' ?>">
                         Semua
                     </a>
-                    <a href="<?= e(build_app_url(['tab' => 'checkin', 'page' => 1])) ?>"
+                    <a href="<?= e(build_app_url(['tab' => 'checkin', 'page' => 1], '#riwayat', $isEmbed, $embedFrom)) ?>"
                        class="tab-btn <?= $activeTab === 'checkin' ? 'is-active' : '' ?>"
                        role="tab"
                        aria-selected="<?= $activeTab === 'checkin' ? 'true' : 'false' ?>">
                         Check-in (<?= e(fmt_angka($stats['checkin_count'])) ?>)
                     </a>
-                    <a href="<?= e(build_app_url(['tab' => 'auto', 'page' => 1])) ?>"
+                    <a href="<?= e(build_app_url(['tab' => 'auto', 'page' => 1], '#riwayat', $isEmbed, $embedFrom)) ?>"
                        class="tab-btn <?= $activeTab === 'auto' ? 'is-active' : '' ?>"
                        role="tab"
                        aria-selected="<?= $activeTab === 'auto' ? 'true' : 'false' ?>">
@@ -452,7 +489,7 @@ foreach ($anggotaMap as $routeId => $info) {
                     <?php $pageWindow = build_page_window($riwayat['page'], $riwayat['total_pages']); ?>
                     <nav class="pagination" aria-label="Paginasi riwayat kunjungan">
                         <?php if ($riwayat['page'] > 1): ?>
-                            <a class="page-btn" href="<?= e(build_app_url(['tab' => $activeTab, 'page' => $riwayat['page'] - 1])) ?>">
+                            <a class="page-btn" href="<?= e(build_app_url(['tab' => $activeTab, 'page' => $riwayat['page'] - 1], '#riwayat', $isEmbed, $embedFrom)) ?>">
                                 « Sebelumnya
                             </a>
                         <?php else: ?>
@@ -466,7 +503,7 @@ foreach ($anggotaMap as $routeId => $info) {
                                 <?php elseif ((int) $item === $riwayat['page']): ?>
                                     <span class="page-btn is-current" aria-current="page"><?= e((string) $item) ?></span>
                                 <?php else: ?>
-                                    <a class="page-btn" href="<?= e(build_app_url(['tab' => $activeTab, 'page' => (int) $item])) ?>">
+                                    <a class="page-btn" href="<?= e(build_app_url(['tab' => $activeTab, 'page' => (int) $item], '#riwayat', $isEmbed, $embedFrom)) ?>">
                                         <?= e((string) $item) ?>
                                     </a>
                                 <?php endif; ?>
@@ -474,7 +511,7 @@ foreach ($anggotaMap as $routeId => $info) {
                         </div>
 
                         <?php if ($riwayat['page'] < $riwayat['total_pages']): ?>
-                            <a class="page-btn" href="<?= e(build_app_url(['tab' => $activeTab, 'page' => $riwayat['page'] + 1])) ?>">
+                            <a class="page-btn" href="<?= e(build_app_url(['tab' => $activeTab, 'page' => $riwayat['page'] + 1], '#riwayat', $isEmbed, $embedFrom)) ?>">
                                 Berikutnya »
                             </a>
                         <?php else: ?>
