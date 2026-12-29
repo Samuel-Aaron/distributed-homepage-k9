@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Personal Page | Marthin</title>
+    <title>Marthin Tambunan | Personal Page</title>
 
     <link rel="stylesheet" href="members/m1/style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
 </head>
@@ -30,25 +30,29 @@
             <a href="#experience">Experience</a>
             <a href="#skills">Skills</a>
             <a href="#contact">Contact</a>
+            <a href="app/?from=m1">Dashboard</a>
         </nav>
     </header>
 
     <main>
         <section id="home" class="hero">
             <div class="hero-text">
-                <p class="greeting">HELLO, WELCOME TO MY PAGE</p>
+                <p class="greeting">Marthin Tambunan, NIM 103012580055</p>
 
-                <h1>Hi, I'm <span>Marthin Tambunan</span></h1>
+                <h1>Informatics student, UI/UX designer, <span>front-end developer</span></h1>
 
-                <p class="nim">NIM: 103012580055</p>
+                <p class="nim">Telkom University</p>
 
-                <h2>Informatics Student</h2>
+                <h2>Building usable interfaces for real products</h2>
 
                 <p class="description">
-                    I am an Informatics student at Telkom University with an interest in UI/UX Design, Front-End Development, and Software Development. I have gained hands-on experience through projects such as Martel Asphalt and KulinerKuy, where I developed my skills in designing and building digital products using tools such as Figma and Laravel. I previously worked as a Frontend Developer Intern at PT Karya Murni Perkasa and currently serve as Managing Director at CV. Bukit Tjahaya. These experiences have helped me develop both my technical and leadership skills. I enjoy learning new things, solving problems, and turning ideas into practical solutions. I am always looking for opportunities to improve my skills, gain new experiences, and grow professionally in the technology industry.
+                    Informatics student at Telkom University working on UI/UX design,
+                    front-end development, and software development. Built Martel Asphalt
+                    and KulinerKuy with Figma and Laravel. Previously Frontend Developer
+                    Intern at PT Karya Murni Perkasa, now Managing Director at CV. Bukit Tjahaya.
                 </p>
 
-                <a href="#education" class="button">View My Background</a>
+                <a href="#education" class="button">See education and projects</a>
             </div>
 
             <div class="hero-image">
@@ -56,6 +60,9 @@
                     src="members/m1/images/marthin1.jpg"
                     alt="Foto profil Marthin Tambunan"
                     class="profile-photo"
+                    width="420"
+                    height="420"
+                    fetchpriority="high"
                 >
             </div>
         </section>
@@ -84,7 +91,7 @@
                 </div>
 
                 <aside id="skills" class="skills-panel">
-                    <p class="section-label">WHAT I CAN DO</p>
+                    <p class="section-label">TOOLS AND STRENGTHS</p>
                     <h2>My Skills</h2>
 
                     <div class="skills-container">
@@ -101,11 +108,11 @@
 
         <section id="experience" class="section">
             <p class="section-label">PROJECTS</p>
-            <h2>What I Have Built</h2>
+            <h2>Selected projects</h2>
 
             <p class="section-description experience-intro">
-                Selected projects in web development, mobile application design,
-                and digital business solutions.
+                Course and internship work in web development, mobile app design,
+                and digital business tools.
             </p>
 
             <div class="experience-grid">
@@ -138,7 +145,7 @@
 
                     <a href="https://www.linkedin.com/in/marthin-tambunan-98842829b/"
                        target="_blank" rel="noopener noreferrer"
-                       class="project-arrow" aria-label="View Martel Asphalt on LinkedIn">&rarr;</a>
+                       class="project-link">Project details on LinkedIn</a>
                 </article>
 
                 <article class="experience-card">
@@ -168,7 +175,7 @@
 
                     <a href="https://www.linkedin.com/in/marthin-tambunan-98842829b/"
                        target="_blank" rel="noopener noreferrer"
-                       class="project-arrow" aria-label="View KulinerKuy on LinkedIn">&rarr;</a>
+                       class="project-link">Project details on LinkedIn</a>
                 </article>
 
                 <article class="experience-card">
@@ -200,7 +207,7 @@
 
                     <a href="https://www.linkedin.com/in/marthin-tambunan-98842829b/"
                        target="_blank" rel="noopener noreferrer"
-                       class="project-arrow" aria-label="View TJAHAYABIZ on LinkedIn">&rarr;</a>
+                       class="project-link">Project details on LinkedIn</a>
                 </article>
             </div>
 
@@ -215,7 +222,7 @@
                 dan pantau riwayat kunjungan.
             </p>
 
-            <a href="app/?from=m1" class="button app-fullscreen-button">Buka Layar Penuh</a>
+            <a href="app/?from=m1" class="button app-fullscreen-button">Open full dashboard</a>
 
             <div class="app-embed-shell">
                 <iframe
@@ -234,12 +241,11 @@
 
 
         <section id="contact" class="section section-alt">
-            <p class="section-label">LET'S CONNECT</p>
-            <h2>Contact Me</h2>
+            <p class="section-label">CONTACT</p>
+            <h2>Get in touch</h2>
 
             <p class="section-description">
-                Feel free to connect with me for collaboration,
-                learning, or sharing ideas.
+                Reach me on LinkedIn for collaboration, project work, or internships.
             </p>
 
             <a
