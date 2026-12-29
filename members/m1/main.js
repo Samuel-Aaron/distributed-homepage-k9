@@ -66,4 +66,13 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    const appFrame = document.getElementById("m1AppFrame");
+    if (appFrame) {
+        appFrame.addEventListener("click", function () {
+            const openUrl = appFrame.getAttribute("data-open");
+            if (openUrl) {
+                window.location.href = openUrl;
+            }
+        });
+    }
 });

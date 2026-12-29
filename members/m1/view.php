@@ -9,8 +9,8 @@
     <link rel="stylesheet" href="members/m1/style.css?v=<?php echo filemtime(__DIR__ . '/style.css'); ?>">
 </head>
 <body>
-    <?php include dirname(__DIR__, 2) . '/app/partials/served_by.php'; ?>
     <?php include dirname(__DIR__, 2) . '/app/partials/node_nav.php'; ?>
+    <?php include dirname(__DIR__, 2) . '/app/partials/served_by.php'; ?>
 
     <header class="navbar">
         <a href="#home" class="logo" aria-label="Marthin Tambunan - Home">
@@ -205,6 +205,33 @@
             </div>
 
         </section>
+        <section id="aplikasi-bersama" class="section">
+            <p class="section-label">SHARED APP</p>
+            <h2>Penghitung Kunjungan Terdistribusi</h2>
+
+            <p class="section-description">
+                Aplikasi bersama Kelompok 9 tersemat langsung di halaman ini.
+                Lihat statistik kunjungan lintas server, isi buku tamu check-in,
+                dan pantau riwayat kunjungan.
+            </p>
+
+            <a href="app/?from=m1" class="button app-fullscreen-button">Buka Layar Penuh</a>
+
+            <div class="app-embed-shell">
+                <iframe
+                    id="m1AppFrame"
+                    class="app-embed-frame"
+                    src="app/index.php?embed=1&amp;from=m1"
+                    data-open="app/?from=m1"
+                    width="100%"
+                    height="280"
+                    title="Aplikasi Bersama: Penghitung Kunjungan dan Form Check-in Kelompok 9"
+                    loading="lazy"
+                ></iframe>
+            </div>
+            <p class="app-embed-hint">Gulir pratinjau untuk melihat isi. Klik pratinjau untuk membuka aplikasi penuh.</p>
+        </section>
+
 
         <section id="contact" class="section section-alt">
             <p class="section-label">LET'S CONNECT</p>
